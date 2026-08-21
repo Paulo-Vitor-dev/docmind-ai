@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app.routers.documents import router as documents_router
+from app.routers.evaluation import router as evaluation_router
 
 
 app = FastAPI(
@@ -11,6 +12,7 @@ app = FastAPI(
 
 
 app.include_router(documents_router)
+app.include_router(evaluation_router)
 
 
 @app.get("/")

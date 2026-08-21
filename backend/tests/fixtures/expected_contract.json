@@ -1,0 +1,22 @@
+{
+  "document_type": "Contrato de Prestação de Serviços",
+  "title": "CONTRATO DE PRESTAÇÃO DE SERVIÇOS Nº 25/2026",
+  "summary": "Contrato de prestação de serviços de desenvolvimento de software entre Empresa Alpha Ltda. e Empresa Beta Tecnologia Ltda.",
+  "parties": [
+    "Empresa Alpha Ltda.",
+    "Empresa Beta Tecnologia Ltda."
+  ],
+  "dates": [
+    "10 de agosto de 2026",
+    "10 de fevereiro de 2027"
+  ],
+  "monetary_values": [
+    "R$ 18.500,00"
+  ],
+  "obligations": [
+    "A Empresa Beta deverá entregar o sistema até o encerramento do contrato."
+  ],
+  "risk_points": [
+    "Multa de 10% em caso de atraso superior a 30 dias."
+  ]
+}
