@@ -47,7 +47,22 @@ Extraia as informações abaixo:
 - resumo
 - pessoas, empresas ou entidades relevantes
 - datas
-- valores monetários
+- valores monetários expressos explicitamente em moeda
+
+Regras importantes:
+
+- "monetary_values" deve conter somente valores expressos
+  em moeda, como R$ 10.000,00, US$ 500 ou € 1.000.
+
+- Percentuais, multas percentuais, taxas e índices não devem
+  ser classificados como valores monetários.
+
+- Uma expressão como "multa de 10%" deve ser classificada
+  como obrigação ou ponto de atenção, e não como
+  monetary_values.
+
+- Não deduza valores monetários que não estejam
+  explicitamente escritos no documento.
 - obrigações
 - possíveis pontos de atenção
 

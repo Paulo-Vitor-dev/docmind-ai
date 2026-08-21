@@ -5,11 +5,17 @@ class FieldMetric(BaseModel):
     expected: int
     found: int
     correct: int
-    score: float
+
+    precision: float
+    recall: float
+    f1_score: float
 
 
 class EvaluationResult(BaseModel):
     parties: FieldMetric
     dates: FieldMetric
     monetary_values: FieldMetric
-    overall_score: float
+
+    overall_precision: float
+    overall_recall: float
+    overall_f1_score: float

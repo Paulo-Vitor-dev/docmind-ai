@@ -2,66 +2,26 @@ from app.schemas.document_analysis import DocumentAnalysis
 from app.services.evaluation_service import evaluate_analysis
 
 
-def test_perfect_document_analysis():
-
-    expected = DocumentAnalysis(
-        document_type="Contrato de Prestação de Serviços",
-        title="Contrato nº 25/2026",
-        summary="Contrato de desenvolvimento de software.",
-        parties=[
-            "Empresa Alpha Ltda.",
-            "Empresa Beta Tecnologia Ltda."
-        ],
-        dates=[
-            "10 de agosto de 2026",
-            "10 de fevereiro de 2027"
-        ],
-        monetary_values=[
-            "R$ 18.500,00"
-        ],
-        obligations=[
-            "Entregar o sistema até o encerramento do contrato."
-        ],
-        risk_points=[
-            "Multa de 10% em caso de atraso superior a 30 dias."
-        ]
-    )
-
-    predicted = DocumentAnalysis(
-        document_type="Contrato de Prestação de Serviços",
-        title="Contrato nº 25/2026",
-        summary="Contrato entre Alpha e Beta.",
-        parties=[
-            "Empresa Alpha Ltda.",
-            "Empresa Beta Tecnologia Ltda."
-        ],
-        dates=[
-            "10 de agosto de 2026",
-            "10 de fevereiro de 2027"
-        ],
-        monetary_values=[
-            "R$ 18.500,00"
-        ],
+def create_analysis(
+    parties=None,
+    dates=None,
+    monetary_values=None
+):
+    return DocumentAnalysis(
+        document_type="Contrato",
+        title="Contrato de Teste",
+        summary="Documento utilizado para testes.",
+        parties=parties or [],
+        dates=dates or [],
+        monetary_values=monetary_values or [],
         obligations=[],
         risk_points=[]
     )
 
-    result = evaluate_analysis(
-        expected,
-        predicted
-    )
 
-    assert result.parties.score == 1.0
-    assert result.dates.score == 1.0
-    assert result.monetary_values.score == 1.0
-    assert result.overall_score == 1.0
+def test_perfect_document_analysis():
 
-def test_partial_document_analysis():
-
-    expected = DocumentAnalysis(
-        document_type="Contrato",
-        title=None,
-        summary="Teste",
+    expected = create_analysis(
         parties=[
             "Empresa Alpha",
             "Empresa Beta"
@@ -72,26 +32,21 @@ def test_partial_document_analysis():
         ],
         monetary_values=[
             "R$ 18.500,00"
-        ],
-        obligations=[],
-        risk_points=[]
+        ]
     )
 
-    predicted = DocumentAnalysis(
-        document_type="Contrato",
-        title=None,
-        summary="Teste",
+    predicted = create_analysis(
         parties=[
-            "Empresa Alpha"
+            "Empresa Alpha",
+            "Empresa Beta"
         ],
         dates=[
-            "10/08/2026"
+            "10/08/2026",
+            "10/02/2027"
         ],
         monetary_values=[
             "R$ 18.500,00"
-        ],
-        obligations=[],
-        risk_points=[]
+        ]
     )
 
     result = evaluate_analysis(
@@ -99,7 +54,60 @@ def test_partial_document_analysis():
         predicted
     )
 
-    assert result.parties.score == 0.5
-    assert result.dates.score == 0.5
-    assert result.monetary_values.score == 1.0
-    assert result.overall_score == 0.67
+    assert result.overall_precision == 1.0
+    assert result.overall_recall == 1.0
+    assert result.overall_f1_score == 1.0
+
+def test_analysis_with_false_positive():
+
+    expected = create_analysis(
+        monetary_values=[
+            "R$ 18.500,00"
+        ]
+    )
+
+    predicted = create_analysis(
+        monetary_values=[
+            "R$ 18.500,00",
+            "Multa de 10%"
+        ]
+    )
+
+    result = evaluate_analysis(
+        expected,
+        predicted
+    )
+
+    assert result.monetary_values.correct == 1
+    assert result.monetary_values.found == 2
+
+    assert result.monetary_values.precision == 0.5
+    assert result.monetary_values.recall == 1.0
+    assert result.monetary_values.f1_score == 0.67
+
+def test_analysis_with_missing_value():
+
+    expected = create_analysis(
+        parties=[
+            "Empresa Alpha",
+            "Empresa Beta"
+        ]
+    )
+
+    predicted = create_analysis(
+        parties=[
+            "Empresa Alpha"
+        ]
+    )
+
+    result = evaluate_analysis(
+        expected,
+        predicted
+    )
+
+    assert result.parties.correct == 1
+    assert result.parties.expected == 2
+
+    assert result.parties.precision == 1.0
+    assert result.parties.recall == 0.5
+    assert result.parties.f1_score == 0.67

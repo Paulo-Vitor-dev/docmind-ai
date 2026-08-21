@@ -29,16 +29,34 @@ def calculate_field_metric(
     found_count = len(predicted_normalized)
     correct_count = len(correct_values)
 
-    if expected_count == 0:
-        score = 1.0 if found_count == 0 else 0.0
+    # Precision
+    if found_count == 0:
+        precision = 1.0 if expected_count == 0 else 0.0
     else:
-        score = correct_count / expected_count
+        precision = correct_count / found_count
+
+    # Recall
+    if expected_count == 0:
+        recall = 1.0 if found_count == 0 else 0.0
+    else:
+        recall = correct_count / expected_count
+
+    # F1-Score
+    if precision + recall == 0:
+        f1_score = 0.0
+    else:
+        f1_score = (
+            2 * precision * recall
+            / (precision + recall)
+        )
 
     return FieldMetric(
         expected=expected_count,
         found=found_count,
         correct=correct_count,
-        score=round(score, 2)
+        precision=round(precision, 2),
+        recall=round(recall, 2),
+        f1_score=round(f1_score, 2)
     )
 
 
@@ -62,15 +80,29 @@ def evaluate_analysis(
         predicted.monetary_values
     )
 
-    overall_score = (
-        parties_metric.score
-        + dates_metric.score
-        + monetary_metric.score
-    ) / 3
+    metrics = [
+        parties_metric,
+        dates_metric,
+        monetary_metric
+    ]
+
+    overall_precision = sum(
+        metric.precision for metric in metrics
+    ) / len(metrics)
+
+    overall_recall = sum(
+        metric.recall for metric in metrics
+    ) / len(metrics)
+
+    overall_f1_score = sum(
+        metric.f1_score for metric in metrics
+    ) / len(metrics)
 
     return EvaluationResult(
         parties=parties_metric,
         dates=dates_metric,
         monetary_values=monetary_metric,
-        overall_score=round(overall_score, 2)
+        overall_precision=round(overall_precision, 2),
+        overall_recall=round(overall_recall, 2),
+        overall_f1_score=round(overall_f1_score, 2)
     )
