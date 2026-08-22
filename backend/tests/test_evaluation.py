@@ -1,11 +1,17 @@
 from app.schemas.document_analysis import DocumentAnalysis
-from app.services.evaluation_service import evaluate_analysis
+from app.services.evaluation_service import (
+    evaluate_analysis,
+    normalize_text,
+    calculate_similarity,
+)
 
 
 def create_analysis(
     parties=None,
     dates=None,
-    monetary_values=None
+    monetary_values=None,
+    obligations=None,
+    risk_points=None
 ):
     return DocumentAnalysis(
         document_type="Contrato",
@@ -14,8 +20,8 @@ def create_analysis(
         parties=parties or [],
         dates=dates or [],
         monetary_values=monetary_values or [],
-        obligations=[],
-        risk_points=[]
+        obligations=obligations or [],
+        risk_points=risk_points or [],
     )
 
 
@@ -111,3 +117,72 @@ def test_analysis_with_missing_value():
     assert result.parties.precision == 1.0
     assert result.parties.recall == 0.5
     assert result.parties.f1_score == 0.67
+
+def test_normalize_text():
+
+    assert normalize_text(
+        "Empresa Alpha Ltda."
+    ) == "empresa alpha ltda"
+
+    assert normalize_text(
+        "EMPRESA ÁLPHA LTDA."
+    ) == "empresa alpha ltda"
+
+    assert normalize_text(
+        "  Empresa   Alpha   Ltda.  "
+    ) == "empresa alpha ltda"
+
+def test_evaluation_ignores_formatting_differences():
+
+    expected = create_analysis(
+        parties=[
+            "Empresa Alpha Ltda."
+        ]
+    )
+
+    predicted = create_analysis(
+        parties=[
+            "EMPRESA ÁLPHA LTDA"
+        ]
+    )
+
+    result = evaluate_analysis(
+        expected,
+        predicted
+    )
+
+    assert result.parties.correct == 1
+    assert result.parties.precision == 1.0
+    assert result.parties.recall == 1.0
+    assert result.parties.f1_score == 1.0
+
+def test_text_similarity():
+
+    similarity = calculate_similarity(
+        "A Empresa Beta deverá entregar o sistema.",
+        "A Empresa Beta deve entregar o sistema."
+    )
+
+    assert similarity > 0.80
+
+def test_similar_obligations_are_matched():
+
+    expected = create_analysis(
+        obligations=[
+            "A Empresa Beta deverá entregar o sistema até o encerramento do contrato."
+        ]
+    )
+
+    predicted = create_analysis(
+        obligations=[
+            "A Empresa Beta deve entregar o sistema até o encerramento do contrato."
+        ]
+    )
+
+    result = evaluate_analysis(
+        expected,
+        predicted
+    )
+
+    assert result.obligations.correct == 1
+    assert result.obligations.f1_score == 1.0

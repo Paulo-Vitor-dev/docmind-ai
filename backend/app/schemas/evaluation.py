@@ -15,6 +15,8 @@ class EvaluationResult(BaseModel):
     parties: FieldMetric
     dates: FieldMetric
     monetary_values: FieldMetric
+    obligations: FieldMetric
+    risk_points: FieldMetric
 
     overall_precision: float
     overall_recall: float
